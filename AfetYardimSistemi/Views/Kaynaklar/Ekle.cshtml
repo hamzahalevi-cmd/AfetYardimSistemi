@@ -1,0 +1,71 @@
+﻿@{
+    ViewData["Title"] = "Yeni Kaynak";
+}
+
+<div class="container">
+
+    <h1>Yeni Kaynak Ekle</h1>
+
+    <br />
+
+    <form method="post" action="/Kaynaklar/Ekle">
+    @Html.AntiForgeryToken()
+
+        <div class="form-group">
+
+            <label>Ad</label>
+
+            <input type="text"
+                   name="Ad"
+                   class="form-control" />
+
+        </div>
+
+        <br />
+
+        <div class="form-group">
+
+            <label>Tip</label>
+
+            <input type="text"
+                   name="Tip"
+                   class="form-control" />
+
+        </div>
+
+        <br />
+
+        <div class="form-group">
+
+            <label>Şehir</label>
+
+            <input type="text"
+                   name="Sehir"
+                   class="form-control" />
+
+        </div>
+
+        <br />
+
+        <div class="form-group">
+
+            <label>Miktar</label>
+
+            <input type="number"
+                   name="Miktar"
+                   class="form-control" />
+
+        </div>
+
+        <br />
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            Kaynak Ekle
+
+        </button>
+
+    </form>
+
+</div>

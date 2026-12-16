@@ -1,0 +1,99 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="text-center">
+
+    <h1 class="display-4 mb-5">Afet Yardım Sistemi Dashboard</h1>
+
+    <div class="row">
+
+        <div class="col-md-4 mb-4">
+            <a href="/Talepler" style="text-decoration: none;">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <h3>Toplam Talepler</h3>
+                        <h1>@ViewBag.ToplamTalep</h1>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <a href="/Kaynaklar" style="text-decoration: none;">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h3>Toplam Kaynaklar</h3>
+                        <h1>@ViewBag.ToplamKaynak</h1>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <a href="/Eslesmeler" style="text-decoration: none;">
+                <div class="card bg-dark text-white">
+                    <div class="card-body">
+                        <h3>Toplam Eşleşme</h3>
+                        <h1>@ViewBag.ToplamEslesme</h1>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <a href="/Talepler" style="text-decoration: none;">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <h3>Karşılanan Talepler</h3>
+                        <h1>@ViewBag.KarsilananTalep</h1>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <a href="/Talepler" style="text-decoration: none;">
+                <div class="card bg-warning text-dark">
+                    <div class="card-body">
+                        <h3>Bekleyen Talepler</h3>
+                        <h1>@ViewBag.BekleyenTalep</h1>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+    <div class="mt-5">
+        <h2>Talep Durum Grafiği</h2>
+
+        <div style="width: 500px; margin: auto;">
+            <canvas id="talepChart"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const ctx = document.getElementById('talepChart');
+
+        new Chart(ctx, {
+            type: 'pie',
+
+            data: {
+                labels: ['Karşılanan Talepler', 'Bekleyen Talepler'],
+                datasets: [{
+                    data: [@ViewBag.KarsilananTalep, @ViewBag.BekleyenTalep],
+                    backgroundColor: ['green', 'orange']
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: true
+            }
+        });
+    </script>
+
+</div>

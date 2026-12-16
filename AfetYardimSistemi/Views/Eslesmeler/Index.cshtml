@@ -1,0 +1,52 @@
+@model List<AfetYardimSistemi.Models.Eslesme>
+
+@{
+    ViewData["Title"] = "Eşleşmeler";
+}
+
+<div>
+
+    <h1 class="display-4 text-center mb-4">Eşleşmeler</h1>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Id</th>
+                    <th>Talep Şehir</th>
+                    <th>İhtiyaç Türü</th>
+                    <th>Kaynak Adı</th>
+                    <th>Kaynak Şehir</th>
+                    <th>Verilen Miktar</th>
+                    <th>Tarih</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <span class="badge bg-secondary">#@item.Id</span>
+                        </td>
+                        <td>@item.Talep?.Sehir</td>
+                        <td>
+                            <span class="badge bg-info text-dark">
+                                @item.Talep?.IhtiyacTuru
+                            </span>
+                        </td>
+                        <td>@item.Kaynak?.Ad</td>
+                        <td>@item.Kaynak?.Sehir</td>
+                        <td>
+                            <span class="badge bg-success">
+                                @item.VerilenMiktar
+                            </span>
+                        </td>
+                        <td>@item.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>

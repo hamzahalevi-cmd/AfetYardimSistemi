@@ -1,0 +1,90 @@
+@model AfetYardimSistemi.Models.Talep
+
+@{
+    ViewData["Title"] = "Manuel Eşleştirme";
+    var kaynaklar = ViewBag.Kaynaklar as List<AfetYardimSistemi.Models.Kaynak> ?? new List<AfetYardimSistemi.Models.Kaynak>();
+}
+
+<div class="container">
+    <h1 class="display-5 mb-4">Manuel Eşleştirme</h1>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (!kaynaklar.Any())
+    {
+        <div class="alert alert-warning" role="alert">
+            Uygun kaynak bulunamadı.
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="border rounded p-3 bg-light">
+                <h2 class="h5 mb-3">Talep Bilgileri</h2>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Şehir</dt>
+                    <dd class="col-sm-7">@Model.Sehir</dd>
+
+                    <dt class="col-sm-5">İhtiyaç Türü</dt>
+                    <dd class="col-sm-7">@Model.IhtiyacTuru</dd>
+
+                    <dt class="col-sm-5">Kalan Miktar</dt>
+                    <dd class="col-sm-7">@Model.Miktar</dd>
+
+                    <dt class="col-sm-5">Durum</dt>
+                    <dd class="col-sm-7">@Model.Durum</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <form method="post" action="/Matching/ManuelEsles/@Model.Id" class="border rounded p-3">
+    @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label for="kaynakId" class="form-label">Kaynak</label>
+                    <select id="kaynakId"
+                            name="kaynakId"
+                            class="form-select"
+                            required
+                            disabled="@(!kaynaklar.Any())">
+                        <option value="">Kaynak seçin</option>
+                        @foreach (var kaynak in kaynaklar)
+                        {
+                            <option value="@kaynak.Id">
+                                @kaynak.Ad - @kaynak.Sehir - Miktar: @kaynak.Miktar
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="verilenMiktar" class="form-label">Verilen Miktar</label>
+                    <input id="verilenMiktar"
+                           name="verilenMiktar"
+                           type="number"
+                           min="1"
+                           max="@Model.Miktar"
+                           class="form-control"
+                           required
+                           disabled="@(!kaynaklar.Any())" />
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success"
+                        disabled="@(!kaynaklar.Any())">
+                    Eşleştirmeyi Kaydet
+                </button>
+
+                <a href="/Talepler" class="btn btn-outline-secondary">
+                    Geri Dön
+                </a>
+            </form>
+        </div>
+    </div>
+</div>

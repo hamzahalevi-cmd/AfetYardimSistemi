@@ -1,0 +1,157 @@
+@model List<AfetYardimSistemi.Models.Talep>
+
+@{
+    ViewData["Title"] = "Talepler";
+}
+
+<div class="text-center">
+
+    <h1 class="display-4">Yardım Talepleri</h1>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success text-start" role="alert">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger text-start" role="alert">
+            @TempData["Error"]
+        </div>
+    }
+
+    <form method="get" action="/Talepler" class="row g-2 align-items-end text-start mb-3">
+        <div class="col-md-3">
+            <label for="sehir" class="form-label">Şehir</label>
+            <input id="sehir"
+                   name="sehir"
+                   class="form-control"
+                   value="@Context.Request.Query["sehir"]" />
+        </div>
+
+        <div class="col-md-3">
+            <label for="ihtiyacTuru" class="form-label">İhtiyaç Türü</label>
+            <input id="ihtiyacTuru"
+                   name="ihtiyacTuru"
+                   class="form-control"
+                   value="@Context.Request.Query["ihtiyacTuru"]" />
+        </div>
+
+        <div class="col-md-3">
+            <label for="durum" class="form-label">Durum</label>
+            <select id="durum" name="durum" class="form-select">
+                <option value="">Tümü</option>
+                <option value="Bekliyor" selected="@(Context.Request.Query["durum"] == "Bekliyor")">Bekliyor</option>
+                <option value="Kısmen Karşılandı" selected="@(Context.Request.Query["durum"] == "Kısmen Karşılandı")">Kısmen Karşılandı</option>
+                <option value="Karşılandı" selected="@(Context.Request.Query["durum"] == "Karşılandı")">Karşılandı</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Filtrele</button>
+            <a href="/Talepler" class="btn btn-outline-secondary">Temizle</a>
+        </div>
+    </form>
+
+    <a href="/Talepler/Ekle" class="btn btn-primary mb-3">
+        Yeni Talep Ekle
+    </a>
+
+    <table class="table table-bordered mt-4">
+
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Şehir</th>
+                <th>İhtiyaç Türü</th>
+                <th>Miktar</th>
+                <th>Durum</th>
+                <th>Açıklama</th>
+                <th>Eşleştir</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        @foreach (var item in Model)
+        {
+            <tr>
+
+                <td>@item.Id</td>
+                <td>@item.Sehir</td>
+                <td>@item.IhtiyacTuru</td>
+                <td>@item.Miktar</td>
+                <td>@item.Durum</td>
+                <td>@item.Aciklama</td>
+
+                <td>
+                    @if (item.Durum == "Karşılandı")
+                    {
+                        <span class="badge bg-success">
+                            Tamamlandı
+                        </span>
+                    }
+                    else if (Context.Session.GetString("Admin") == "true")
+                    {
+                        <a href="/Matching/ManuelEsles/@item.Id"
+                           class="btn btn-success">
+                            Eşleştir
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="btn btn-secondary"
+                                onclick="eslestirmeUyari()">
+                            Eşleştir
+                        </button>
+                    }
+                </td>
+
+                <td>
+                    @if (Context.Session.GetString("Admin") == "true")
+                    {
+                        <form method="post"
+                              action="/Talepler/Sil/@item.Id">
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn btn-danger">
+                                Sil
+                            </button>
+
+                        </form>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="btn btn-danger"
+                                onclick="silmeUyari()">
+                            Sil
+                        </button>
+                    }
+                </td>
+
+            </tr>
+        }
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<script>
+function eslestirmeUyari()
+{
+    alert("Eşleştirme işlemi sadece yönetici tarafından yapılabilir.");
+}
+
+function silmeUyari()
+{
+    alert("Bu işlem sadece yönetici tarafından yapılabilir. Lütfen sistem yöneticisi ile iletişime geçin.");
+}
+</script>

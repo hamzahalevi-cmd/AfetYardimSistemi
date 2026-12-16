@@ -1,0 +1,332 @@
+﻿@{
+    ViewData["Title"] = "Risk Analizi";
+}
+
+<div class="text-center">
+
+    <h1 class="display-4">Akıllı Risk Analizi</h1>
+
+    <br />
+
+    @if (ViewBag.RiskDurumu == "High Risk")
+    {
+        <div class="alert alert-danger" role="alert">
+            🚨 Kritik risk! Acil kaynak desteği gerekiyor.
+        </div>
+    }
+    else if (ViewBag.RiskDurumu == "Medium Risk")
+    {
+        <div class="alert alert-warning" role="alert">
+            ⚠️ Orta seviye risk! Ek kaynak desteği öneriliyor.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-success" role="alert">
+            ✅ Sistem güvenli durumda. Kaynaklar yeterli görünüyor.
+        </div>
+    }
+
+    @{
+        string cardClass = "bg-success text-white";
+        string riskIcon = "✅";
+
+        if (ViewBag.RiskDurumu == "High Risk")
+        {
+            cardClass = "bg-danger text-white";
+            riskIcon = "🚨";
+        }
+        else if (ViewBag.RiskDurumu == "Medium Risk")
+        {
+            cardClass = "bg-warning text-dark";
+            riskIcon = "⚠️";
+        }
+    }
+
+    <div class="card p-4 @cardClass">
+        <h3>Toplam İhtiyaç Birimi: @ViewBag.ToplamTalep</h3>
+        <h3>Toplam Mevcut Kaynak Birimi: @ViewBag.ToplamKaynak</h3>
+
+        <hr />
+
+        <h2>Risk Durumu: @riskIcon @ViewBag.RiskDurumu</h2>
+        <h3>Öneri: @ViewBag.Oneri</h3>
+    </div>
+
+    <br />
+    <br />
+
+    <div style="width: 600px; margin: auto;">
+        <canvas id="riskChart"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const riskCtx = document.getElementById('riskChart');
+
+        new Chart(riskCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Toplam İhtiyaç Birimi', 'Toplam Mevcut Kaynak Birimi'],
+                datasets: [{
+                    data: [@ViewBag.ToplamTalep, @ViewBag.ToplamKaynak],
+                    backgroundColor: ['red', 'green']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+
+    <br />
+    <br />
+
+    <h2>Şehir Bazlı Risk Analizi</h2>
+
+    <table class="table table-bordered mt-4">
+        <thead>
+            <tr>
+                <th>Şehir</th>
+                <th>Toplam İhtiyaç Birimi</th>
+                <th>Toplam Mevcut Kaynak Birimi</th>
+                <th>Risk</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in ViewBag.SehirAnalizi)
+            {
+                <tr>
+                    <td>@item.Sehir</td>
+                    <td>@item.ToplamTalep</td>
+                    <td>@item.ToplamKaynak</td>
+                    <td>
+                        @if (item.Risk == "Riskli")
+                        {
+                            <span class="badge bg-danger">Riskli</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Güvenli</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <br />
+    <br />
+
+    <h2>Şehir Bazlı İhtiyaç / Kaynak Grafiği</h2>
+
+    <div style="width: 700px; margin: auto;">
+        <canvas id="sehirChart"></canvas>
+    </div>
+
+    <script>
+        const sehirCtx = document.getElementById('sehirChart');
+
+        new Chart(sehirCtx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Sehirler)),
+                datasets: [
+                    {
+                        label: 'Toplam İhtiyaç Birimi',
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.SehirTalepler)),
+                        backgroundColor: 'red'
+                    },
+                    {
+                        label: 'Toplam Mevcut Kaynak Birimi',
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.SehirKaynaklar)),
+                        backgroundColor: 'green'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+
+    <br />
+
+    <div class="card p-4 mt-4">
+        <h2>🚨 Riskli Şehirler</h2>
+
+        @if (((List<string>)ViewBag.RiskliSehirler).Count > 0)
+        {
+            <ul class="list-group mt-3">
+                @foreach (var sehir in ViewBag.RiskliSehirler)
+                {
+                    <li class="list-group-item list-group-item-danger">
+                        ⚠️ @sehir şehrinde kaynak yetersizliği var.
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <div class="alert alert-success mt-3">
+                ✅ Tüm şehirlerde kaynaklar yeterli.
+            </div>
+        }
+    </div>
+
+    <br />
+
+    <div class="card p-4 mt-4">
+        <h2>🤖 Akıllı Kaynak Önerileri</h2>
+
+        @if (((List<string>)ViewBag.AkilliOneriler).Count > 0)
+        {
+            <ul class="list-group mt-3">
+                @foreach (var oneri in ViewBag.AkilliOneriler)
+                {
+                    <li class="list-group-item list-group-item-info">
+                        📦 @oneri
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <div class="alert alert-success mt-3">
+                ✅ Şu anda ek kaynak aktarım önerisi bulunmuyor.
+            </div>
+        }
+    </div>
+
+    <br />
+
+    @if (ViewBag.Bildirimler.Count > 0)
+    {
+        <div class="card p-3 border-danger">
+            <h2 class="text-danger">🔔 Canlı Bildirimler</h2>
+
+            <br />
+
+            @foreach (var bildirim in ViewBag.Bildirimler)
+            {
+                <div class="alert alert-danger">
+                    @bildirim
+                </div>
+            }
+        </div>
+    }
+
+    <br />
+    <br />
+
+    <h2>🗺️ Türkiye Risk Haritası</h2>
+
+    <div id="riskMap" style="height: 450px; width: 100%; border-radius: 12px; margin-top: 20px;"></div>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+        var map = L.map('riskMap').setView([39.0, 35.0], 6);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        var cityCoordinates = {
+            "Bartın": [41.6358, 32.3375],
+            "Bursa": [40.1828, 29.0663],
+            "Antalya": [36.8969, 30.7133],
+            "Hatay": [36.2023, 36.1613],
+            "Ankara": [39.9334, 32.8597],
+            "İstanbul": [41.0082, 28.9784],
+            "İzmir": [38.4237, 27.1428]
+        };
+
+        var sehirAnalizi = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.SehirAnalizi));
+
+        async function getCityCoordinates(cityName) {
+            if (cityCoordinates[cityName]) {
+                return cityCoordinates[cityName];
+            }
+
+            const response = await fetch(
+                "https://nominatim.openstreetmap.org/search?format=json&q="
+                + encodeURIComponent(cityName + ", Turkey")
+            );
+
+            const data = await response.json();
+
+            if (data.length > 0) {
+                return [
+                    parseFloat(data[0].lat),
+                    parseFloat(data[0].lon)
+                ];
+            }
+
+            return null;
+        }
+
+        sehirAnalizi.forEach(async function (item) {
+            var koordinat = await getCityCoordinates(item.Sehir);
+
+            if (koordinat) {
+                var color = item.Risk === "Riskli" ? "red" : "green";
+
+                L.circleMarker(koordinat, {
+                    radius: item.Risk === "Riskli" ? 18 : 12,
+                    color: color,
+                    fillColor: color,
+                    fillOpacity: item.Risk === "Riskli" ? 0.4 : 0.7,
+                    weight: item.Risk === "Riskli" ? 5 : 2
+                })
+                .addTo(map)
+                .bindPopup(
+                    "<b>" + item.Sehir + "</b><br>" +
+                    "İhtiyaç Birimi: " + item.ToplamTalep + "<br>" +
+                    "Mevcut Kaynak Birimi: " + item.ToplamKaynak + "<br>" +
+                    "Risk: " + item.Risk
+                );
+            }
+        });
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/riskHub")
+            .build();
+
+        connection.start()
+            .then(() => {
+                console.log("SignalR Connected");
+            })
+            .catch(err => console.error(err));
+
+        connection.on("RefreshRiskPage", function () {
+            location.reload();
+        });
+    </script>
+
+</div>

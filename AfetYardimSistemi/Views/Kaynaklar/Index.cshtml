@@ -1,0 +1,90 @@
+@model List<AfetYardimSistemi.Models.Kaynak>
+
+@{
+    ViewData["Title"] = "Kaynaklar";
+}
+
+<div class="text-center">
+
+    <h1 class="display-4">Kaynaklar</h1>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success text-start" role="alert">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger text-start" role="alert">
+            @TempData["Error"]
+        </div>
+    }
+
+    <br />
+
+    <a href="/Kaynaklar/Ekle" class="btn btn-primary">
+        Yeni Kaynak Ekle
+    </a>
+
+    <br />
+    <br />
+
+    <table class="table table-bordered">
+
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Ad</th>
+                <th>Tip</th>
+                <th>Şehir</th>
+                <th>Miktar</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Ad</td>
+                    <td>@item.Tip</td>
+                    <td>@item.Sehir</td>
+                    <td>@item.Miktar</td>
+                    <td>
+                        @if (Context.Session.GetString("Admin") == "true")
+                        {
+                            <form method="post" action="/Kaynaklar/Sil/@item.Id">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger">
+                                    Sil
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="btn btn-danger"
+                                    onclick="silmeUyari()">
+                                Sil
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<script>
+function silmeUyari()
+{
+    alert("Bu işlem sadece yönetici tarafından yapılabilir. Lütfen sistem yöneticisi ile iletişime geçin.");
+}
+</script>
