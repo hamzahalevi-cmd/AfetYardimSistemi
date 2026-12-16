@@ -57,7 +57,7 @@ Uygulama, MVC controller ve Razor view yapısını Entity Framework Core üzerin
    cd AfetYardimSistemi
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<LOCAL_CONNECTION_STRING>"
    dotnet user-secrets set "Admin:Username" "YOUR_ADMIN_USERNAME"
-   dotnet user-secrets set "Admin:Password" "USE_A_LONG_RANDOM_PASSWORD"
+   dotnet user-secrets set "Admin:Password" "<LOCAL_ADMIN_PASSWORD>"
    ```
 
 4. Uygulamayı `http://localhost:5000` adresinde başlatın.
